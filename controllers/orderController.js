@@ -24,6 +24,17 @@ const priceItems = async (orderItems) => {
   return { items, shippingPrice, totalPrice: itemsPrice + shippingPrice };
 };
 
+// Reduces stock once an order is confirmed: COD when it is placed, online orders after payment.
+const takeStock = (items) =>
+  Product.bulkWrite(
+    items.map((item) => ({
+      updateOne: {
+        filter: { _id: item._id, countInStock: { $gte: item.qty } },
+        update: { $inc: { countInStock: -item.qty } },
+      },
+    }))
+  );
+
 // Calls the Razorpay REST API with the account keys from the environment.
 const razorpay = async (path, body) => {
   const { RAZORPAY_KEY_ID, RAZORPAY_KEY_SECRET } = process.env;
@@ -83,6 +94,7 @@ const createOrder = expressAsyncHandler(async (req, res) => {
     shippingPrice,
     totalPrice,
   });
+  if (paymentMethod === "cod") await takeStock(items);
 
   res.status(201).send({
     success: true,
@@ -129,6 +141,7 @@ const payOrder = expressAsyncHandler(async (req, res) => {
   order.paidAt = new Date();
   order.paymentResult.razorpay_payment_id = String(razorpay_payment_id);
   await order.save();
+  await takeStock(order.orderItems);
   res.status(200).send({ success: true });
 });
 
