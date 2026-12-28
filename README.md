@@ -38,10 +38,14 @@ Create a `.env` file:
 ```env
 MONGO_URI=your_mongodb_connection_string
 SECRET_KEY=your_jwt_secret
+CLIENT_ORIGIN=https://your-frontend-domain
+RAZORPAY_KEY_ID=your_razorpay_key_id
+RAZORPAY_KEY_SECRET=your_razorpay_key_secret
 ```
 
 ```bash
-npm start
+npm run dev   # development with auto-reload
+npm start     # production
 ```
 
 The API runs at `http://localhost:5000`.
@@ -55,17 +59,19 @@ The API runs at `http://localhost:5000`.
 | `POST` | `/api/products` | Create a product (admin) |
 | `PUT` | `/api/products/:_id` | Update a product (admin) |
 | `DELETE` | `/api/products/:_id` | Delete a product (admin) |
-| `POST` | `/api/products/reviews/:_id` | Add a review |
+| `POST` | `/api/products/reviews/:_id` | Add a review (login required) |
 | `POST` | `/api/user/register` | Register |
 | `POST` | `/api/user/login` | Log in |
 | `PUT` | `/api/user` | Update own profile |
 | `GET` | `/api/user` | List users (admin) |
-| `GET` | `/api/cart/:user` | Get a user's cart |
+| `GET` | `/api/cart/:user` | Get your cart (login required for all cart routes) |
 | `PUT` | `/api/cart/:user` | Add an item to the cart |
 | `PUT` | `/api/cart/qty/:user` | Update item quantity |
 | `DELETE` | `/api/cart/:user/:_id` | Remove an item |
-| `GET` | `/api/orders` | List orders |
-| `POST` | `/api/orders` | Create an order |
+| `GET` | `/api/orders` | List orders (admin) |
+| `GET` | `/api/orders/:_id` | Get one order (owner or admin) |
+| `POST` | `/api/orders` | Create an order (login required); prices are calculated on the server |
+| `POST` | `/api/orders/:_id/pay` | Confirm a Razorpay payment after signature verification |
 | `PUT` | `/api/orders/:_id` | Update an order (admin) |
 
 ## Project structure
