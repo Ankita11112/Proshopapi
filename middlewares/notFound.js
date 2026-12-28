@@ -1,9 +1,5 @@
 const notFound = (req, res, next) => {
-  try {
-    throw new Error(`Not found - ${req.path}`);
-  } catch (error) {
-    next(error);
-  }
+  next(Object.assign(new Error(`Not found - ${req.path}`), { status: 404 }));
 };
 
 export default notFound;
