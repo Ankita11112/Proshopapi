@@ -4,15 +4,17 @@ import {
   deleteOrder,
   getOrder,
   getOrders,
+  payOrder,
   updateOrder,
 } from "../controllers/orderController.js";
-import { adminAuth } from "../middlewares/authMiddleware.js";
+import { adminAuth, userAuth } from "../middlewares/authMiddleware.js";
 
 const routes = Router();
 
-routes.get("/", getOrders);
-routes.get("/:_id", getOrder);
-routes.post("/", createOrder);
+routes.get("/", adminAuth, getOrders);
+routes.post("/", userAuth, createOrder);
+routes.post("/:_id/pay", userAuth, payOrder);
+routes.get("/:_id", userAuth, getOrder);
 routes.put("/:_id", adminAuth, updateOrder);
 routes.delete("/:_id", adminAuth, deleteOrder);
 
