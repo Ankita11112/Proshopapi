@@ -77,7 +77,7 @@ const orderSchema = mongoose.Schema({
   },
   paymentMethod: {
     type: String,
-    enum: ["cod", "upi", "card"],
+    enum: ["cod", "razorpay", "upi", "card"],
     required: true,
   },
   isPaid: {
@@ -87,6 +87,10 @@ const orderSchema = mongoose.Schema({
   paidAt: {
     type: Date,
     // required: true,
+  },
+  paymentResult: {
+    razorpay_order_id: { type: String },
+    razorpay_payment_id: { type: String },
   },
   shippingPrice: {
     type: Number,
